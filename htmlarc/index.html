@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <meta itemprop="name" content="Henrik Åkesson" />
+  <meta itemprop="description" content="" />
+  <link rel="icon" href="https://akesson.io/favicon.ico?h=f90cefa93aee20a241ee" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="https://akesson.io/favicon.svg?h=f15abd2783ff1b0de27a" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://akesson.io/apple-touch-icon.png?h=288d04938c6e12ea63ce" />
+  <link rel="manifest" href="https://akesson.io/site.webmanifest" />
+  <link rel="preload" href="https://akesson.io/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin/>
+  <!-- Syntax highlighting: both theme sheets load; the active one is chosen to
+       match the resolved data-theme (below + main.js) — which may be a manual
+       override — not prefers-color-scheme directly. Only emitted when the page
+       actually contains a code block (<pre>); most pages have none, so they skip
+       ~14.7 KB of render-blocking CSS. The inline script below and main.js both
+       guard getElementById, so their absence is safe. -->
+  <link id="giallo-dark" rel="stylesheet" media="all" href="https://akesson.io/giallo-dark.css"/>
+  <link id="giallo-light" rel="stylesheet" media="not all" href="https://akesson.io/giallo-light.css"/>
+  
+  <!-- Resolve theme + starting hue before first paint: no flash of the wrong
+       theme or the default hue. Mirrors the logic in main.js.
+       theme mode is one of light / dark / system (default); "system" follows the
+       OS live (see main.js). data-theme is the resolved light|dark that drives
+       colours; data-theme-mode is the chosen mode that drives the toggle icon. -->
+  <script>
+    (function () {
+      try {
+        var d = document.documentElement;
+        var mode = localStorage.getItem("theme") || "system";
+        var prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = mode === "system" ? (prefersDark ? "dark" : "light") : mode;
+        d.setAttribute("data-theme", theme);
+        d.setAttribute("data-theme-mode", mode);
+        var dark = document.getElementById("giallo-dark");
+        var light = document.getElementById("giallo-light");
+        if (dark && light) {
+          dark.media = theme === "light" ? "not all" : "all";
+          light.media = theme === "light" ? "all" : "not all";
+        }
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          d.style.setProperty("--hue", (Date.now() / 1800000 * 360 % 360).toFixed(1));
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://akesson.io/style.css"/>
+  
+  <link rel="stylesheet" href="https://akesson.io/responsive-tables.css"/>
+
+  
+  <script type="speculationrules">
+  {
+    "prefetch": [
+      { "source": "document", "where": { "href_matches": "/*" }, "eagerness": "moderate" }
+    ]
+  }
+  </script>
+  
+  <title>Parse once: a memory-mapped DOM in Rust</title>
+  
+
+  
+  
+  <link rel="alternate" type="application/atom+xml" title="Henrik Åkesson" href="https://akesson.io/atom.xml">
+  
+  
+
+  <body id="page">
+
+    <button id="theme-toggle" class="hdr-btn" title="Theme" aria-label="Switch theme (light, dark, or system)">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-sun"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-moon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-monitor"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+
+    </button>
+
+    
+    
+<header class="leaf-header">
+  <div class="chrome-row">
+    <a class="back-link" href="https:&#x2F;&#x2F;akesson.io&#x2F;" data-default-href="https:&#x2F;&#x2F;akesson.io&#x2F;" data-default-label="Articles">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+<span class="back-label">Articles</span>
+    </a>
+  </div>
+</header>
+
+
+    
+
+    
+<main class="site-main reading-layout section-inner">
+  <article class="thin">
+    <header class="post-header">
+      <div class="post-meta">
+        
+        <span>Dec 29, 2026</span>
+        <small> - 
+<span class="reading-time" title="Estimated read time">
+   4 min read
+  
+</span>
+</small>
+        
+      </div>
+      <h1>Parse once: a memory-mapped DOM in Rust</h1>
+    </header>
+
+    <div class="content">
+      <p><em>I wrote htmlarc a long time ago as part of another project, and recently dusted it off
+with the help of AI. This article is written with AI help too.</em></p>
+<p><a rel="external" href="https://github.com/akesson/htmlarc">htmlarc</a> is a Rust library that packs a corpus of
+HTML into one file of pre-parsed DOMs. Finding every link to a PDF in 833,000 Common Crawl
+pages takes 12 seconds. With <a rel="external" href="https://crates.io/crates/scraper">scraper</a> it takes 91
+seconds on the same 14 cores.</p>
+<p>Most of that gap is parsing. scraper has to parse the pages again for each new question,
+and htmlarc doesn't. Building the archive takes about 2 minutes, so htmlarc is ahead from
+the second question. If you only have one, use scraper.</p>
+<h2 id="why-i-built-it">Why I built it</h2>
+<p>htmlarc started inside Polyglot, a multilingual dictionary I built partly on Wiktionary's
+HTML dumps. At first I kept one file per page, and that was very slow. I archived Polyglot
+and kept this part.</p>
+<p>You run into the same problem whenever you have to choose what to extract before you
+parse. When you think of a new question afterwards, you start over. An archive of parsed
+pages can answer questions you hadn't thought of when you built it.</p>
+<h2 id="using-it">Using it</h2>
+<pre class="giallo z-code"><code data-lang="shellscript"><span class="giallo-l"><span class="z-entity z-name z-entity z-name z-function">cargo</span><span class="z-string"> add</span><span class="z-string"> htmlarc-archive</span><span class="z-string"> htmlarc-dom</span></span></code></pre>
+<p>Write an archive, then query it:</p>
+<pre class="giallo z-code"><code data-lang="rust"><span class="giallo-l"><span class="z-keyword">use</span><span class="z-entity z-name"> htmlarc_archive</span><span class="z-keyword z-keyword z-operator">::</span><span class="z-punctuation">{</span><span class="z-entity z-name z-entity z-name z-type">ArchiveWriter</span><span class="z-punctuation">,</span><span class="z-entity z-name z-entity z-name z-type"> MmapArchive</span><span class="z-punctuation">}</span><span class="z-punctuation">;</span></span>
+<span class="giallo-l"><span class="z-keyword">use</span><span class="z-entity z-name"> htmlarc_dom</span><span class="z-keyword z-keyword z-operator">::</span><span class="z-punctuation">{</span><span class="z-entity z-name">css</span><span class="z-keyword z-keyword z-operator">::</span><span>parse_css</span><span class="z-punctuation">,</span><span class="z-entity z-name"> prelude</span><span class="z-keyword z-keyword z-operator">::</span><span class="z-keyword z-keyword z-operator">*</span><span class="z-punctuation">}</span><span class="z-punctuation">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-punctuation z-definition z-comment">//</span><span class="z-comment"> Parse once</span></span>
+<span class="giallo-l"><span class="z-storage z-type z-storage">let</span><span class="z-storage"> mut</span><span class="z-variable z-other"> writer</span><span class="z-keyword z-keyword z-operator"> =</span><span class="z-entity z-name z-entity z-name z-type"> ArchiveWriter</span><span class="z-keyword z-keyword z-operator">::</span><span class="z-entity z-name z-entity z-name z-function">create</span><span class="z-punctuation">(</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-string">pages.htmlarc</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">?</span><span class="z-punctuation">;</span></span>
+<span class="giallo-l"><span class="z-keyword">for</span><span class="z-punctuation"> (</span><span class="z-variable z-other">key</span><span class="z-punctuation">,</span><span class="z-variable z-other"> html</span><span class="z-punctuation">)</span><span class="z-keyword"> in</span><span class="z-variable z-other"> pages</span><span class="z-punctuation"> {</span></span>
+<span class="giallo-l"><span class="z-variable z-other">    writer</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">push</span><span class="z-punctuation">(</span><span class="z-variable z-other">key</span><span class="z-punctuation">,</span><span class="z-entity z-name"> HtmlDoc</span><span class="z-keyword z-keyword z-operator">::</span><span class="z-entity z-name z-entity z-name z-function">parse</span><span class="z-punctuation">(</span><span class="z-keyword z-keyword z-operator">&amp;</span><span class="z-variable z-other">html</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">?</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">?</span><span class="z-punctuation">;</span></span>
+<span class="giallo-l"><span class="z-punctuation">}</span></span>
+<span class="giallo-l"><span class="z-variable z-other">writer</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">finish</span><span class="z-punctuation">(</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">?</span><span class="z-punctuation">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-punctuation z-definition z-comment">//</span><span class="z-comment"> Query as often as you like</span></span>
+<span class="giallo-l"><span class="z-storage z-type z-storage">let</span><span class="z-variable z-other"> archive</span><span class="z-keyword z-keyword z-operator"> =</span><span class="z-entity z-name z-entity z-name z-type"> MmapArchive</span><span class="z-keyword z-keyword z-operator">::</span><span class="z-entity z-name z-entity z-name z-function">open</span><span class="z-punctuation">(</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-string">pages.htmlarc</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">?</span><span class="z-punctuation">;</span></span>
+<span class="giallo-l"><span class="z-storage z-type z-storage">let</span><span class="z-storage"> mut</span><span class="z-variable z-other"> links</span><span class="z-keyword z-keyword z-operator"> =</span><span class="z-entity z-name z-entity z-name z-function"> parse_css</span><span class="z-punctuation">(</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-string">a[href]</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">?</span><span class="z-punctuation">;</span></span>
+<span class="giallo-l"><span class="z-keyword">for</span><span class="z-variable z-other"> i</span><span class="z-keyword"> in</span><span class="z-constant z-constant z-numeric"> 0</span><span class="z-keyword z-keyword z-operator">..</span><span class="z-variable z-other">archive</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">len</span><span class="z-punctuation">(</span><span class="z-punctuation">)</span><span class="z-punctuation"> {</span></span>
+<span class="giallo-l"><span class="z-storage z-type z-storage">    let</span><span class="z-variable z-other"> doc</span><span class="z-keyword z-keyword z-operator"> =</span><span class="z-variable z-other"> archive</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">doc</span><span class="z-punctuation">(</span><span class="z-variable z-other">i</span><span class="z-punctuation">)</span><span class="z-punctuation">;</span></span>
+<span class="giallo-l"><span class="z-keyword">    for</span><span class="z-variable z-other"> a</span><span class="z-keyword"> in</span><span class="z-variable z-other"> doc</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">root</span><span class="z-punctuation">(</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">select</span><span class="z-punctuation">(</span><span class="z-keyword z-keyword z-operator">&amp;</span><span class="z-storage">mut</span><span class="z-variable z-other"> links</span><span class="z-punctuation">)</span><span class="z-punctuation"> {</span></span>
+<span class="giallo-l"><span class="z-entity z-name z-entity z-name z-function">        println!</span><span class="z-punctuation">(</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-string z-punctuation z-definition z-interpolation">{</span><span class="z-string z-punctuation z-definition z-interpolation">}</span><span class="z-string">: </span><span class="z-string z-punctuation z-definition z-interpolation">{</span><span class="z-string">:?</span><span class="z-string z-punctuation z-definition z-interpolation">}</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-punctuation">,</span><span class="z-variable z-other"> doc</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">key</span><span class="z-punctuation">(</span><span class="z-punctuation">)</span><span class="z-punctuation">,</span><span class="z-variable z-other"> a</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">get_attribute</span><span class="z-punctuation">(</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-string">href</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-punctuation">)</span><span class="z-punctuation">)</span><span class="z-punctuation">;</span></span>
+<span class="giallo-l"><span class="z-punctuation">    }</span></span>
+<span class="giallo-l"><span class="z-punctuation">}</span></span></code></pre>
+<p><code>MmapArchive</code> is <code>Sync</code>, so threads can share one. With rayon, counting on all cores is:</p>
+<pre class="giallo z-code"><code data-lang="rust"><span class="giallo-l"><span class="z-storage z-type z-storage">let</span><span class="z-variable z-other"> n</span><span class="z-keyword z-keyword z-operator">:</span><span class="z-entity z-name z-entity z-name z-type"> usize</span><span class="z-keyword z-keyword z-operator"> =</span><span class="z-punctuation"> (</span><span class="z-constant z-constant z-numeric">0</span><span class="z-keyword z-keyword z-operator">..</span><span class="z-variable z-other">archive</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">len</span><span class="z-punctuation">(</span><span class="z-punctuation">)</span><span class="z-punctuation">)</span></span>
+<span class="giallo-l"><span class="z-keyword z-keyword z-operator">    .</span><span class="z-entity z-name z-entity z-name z-function">into_par_iter</span><span class="z-punctuation">(</span><span class="z-punctuation">)</span></span>
+<span class="giallo-l"><span class="z-keyword z-keyword z-operator">    .</span><span class="z-entity z-name z-entity z-name z-function">map_init</span><span class="z-punctuation">(</span></span>
+<span class="giallo-l"><span class="z-keyword z-keyword z-operator">        |</span><span class="z-keyword z-keyword z-operator">|</span><span class="z-entity z-name z-entity z-name z-function"> parse_css</span><span class="z-punctuation">(</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-string">a[href]</span><span class="z-punctuation z-definition z-string z-punctuation">&quot;</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">unwrap</span><span class="z-punctuation">(</span><span class="z-punctuation">)</span><span class="z-punctuation">,</span></span>
+<span class="giallo-l"><span class="z-keyword z-keyword z-operator">        |</span><span class="z-variable z-other">links</span><span class="z-punctuation">,</span><span class="z-variable z-other"> i</span><span class="z-keyword z-keyword z-operator">|</span><span class="z-variable z-other"> archive</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">doc</span><span class="z-punctuation">(</span><span class="z-variable z-other">i</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">root</span><span class="z-punctuation">(</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">select</span><span class="z-punctuation">(</span><span class="z-variable z-other">links</span><span class="z-punctuation">)</span><span class="z-keyword z-keyword z-operator">.</span><span class="z-entity z-name z-entity z-name z-function">count</span><span class="z-punctuation">(</span><span class="z-punctuation">)</span><span class="z-punctuation">,</span></span>
+<span class="giallo-l"><span class="z-punctuation">    )</span></span>
+<span class="giallo-l"><span class="z-keyword z-keyword z-operator">    .</span><span class="z-entity z-name z-entity z-name z-function">sum</span><span class="z-punctuation">(</span><span class="z-punctuation">)</span><span class="z-punctuation">;</span></span></code></pre><h2 id="a-dom-without-pointers">A DOM without pointers</h2>
+<p>A DOM is normally a tree of pointers, which mean nothing once you write them to disk.
+htmlarc stores each document as a flat array of fixed-size node records that refer to
+each other by index:</p>
+<pre class="giallo z-code"><code data-lang="plain"><span class="giallo-l"><span>tag                     1 byte</span></span>
+<span class="giallo-l"><span>parent, prev, next      2 bytes each</span></span>
+<span class="giallo-l"><span>first child, last child 2 bytes each</span></span>
+<span class="giallo-l"><span>classes, attributes     2 bytes each</span></span>
+<span class="giallo-l"><span>                       15 bytes per node</span></span></code></pre>
+<p>Documents with more than about 59,000 nodes use 3-byte links, which makes a record 20
+bytes. Tag, class and attribute names live once in side tables. A query looks up its class
+names there first, and after that, matching a node only compares integers.</p>
+<p>The array means the same thing on disk as in memory. Opening an archive maps the file, and
+queries read the records in place through <a rel="external" href="https://rkyv.org">rkyv</a>. No step turns bytes
+into nodes first.</p>
+<p>Text is stored separately, compressed with zstd in blocks of about 16 KiB. A block is
+decompressed only when a query reads it, so counting links never touches the text.</p>
+<h2 id="what-s-in-this-crawl">What's in this crawl?</h2>
+<p><code>htmlarc probe</code>, part of the command-line tool, shows how the pages in a corpus are
+built. You pick elements with CSS selectors, and it merges the matching structure of all
+documents into one tree. Here are the nested tables in one Common Crawl file from 2024,
+34,464 pages:</p>
+<pre class="giallo z-code"><code data-lang="shellsession"><span class="giallo-l"><span class="z-punctuation">$</span><span> htmlarc probe crawl.htmlarc -p </span><span class="z-punctuation z-definition z-string z-punctuation">&#39;</span><span class="z-string">table =&gt; CssTerse</span><span class="z-punctuation z-definition z-string z-punctuation">&#39;</span></span>
+<span class="giallo-l"><span class="z-meta z-output">ᵃtable²⁵²⁹⁸</span></span>
+<span class="giallo-l"><span class="z-meta z-output">  ᵇtable⁷⁴³⁵</span></span>
+<span class="giallo-l"><span class="z-meta z-output">    ᶜtable⁴¹⁰⁶</span></span>
+<span class="giallo-l"><span class="z-meta z-output">      ᵈtable²⁸⁶²</span></span>
+<span class="giallo-l"><span class="z-meta z-output">        ᵉtable²⁷⁴³</span></span>
+<span class="giallo-l"><span class="z-meta z-output">          ᶠtable¹¹⁴⁹</span></span>
+<span class="giallo-l"><span class="z-meta z-output">            ᵍtable⁴⁵⁸</span></span>
+<span class="giallo-l"><span class="z-meta z-output">              ʰtable⁸⁶⁵</span></span>
+<span class="giallo-l"><span class="z-meta z-output">                ⁱtable²²³</span></span>
+<span class="giallo-l"><span class="z-meta z-output">                  ʲtable²³³</span></span>
+<span class="giallo-l"><span class="z-meta z-output">                    ᵏtable⁶³</span></span>
+<span class="giallo-l"><span class="z-meta z-output">                      ˡtable⁶¹</span></span>
+<span class="giallo-l"><span class="z-meta z-output">                        ᵐtable¹⁸</span></span></code></pre>
+<p>The letter is the depth and the number is the count. Some pages still nest tables 13 levels
+deep. With <code>@words</code> after the format, probe also lists the documents behind each line, and
+those 18 innermost tables come from three pages.</p>
+<p>You can also ask about how elements combine. A form that submits with GET puts its fields
+in the URL, which is a bad place for a password:</p>
+<pre class="giallo z-code"><code data-lang="shellsession"><span class="giallo-l"><span class="z-punctuation">$</span><span> htmlarc probe crawl.htmlarc \</span></span>
+<span class="giallo-l"><span class="z-meta z-output">    -p &#39;form[method=&quot;get&quot;], input[type=&quot;password&quot;] =&gt; CssTerse&#39;</span></span>
+<span class="giallo-l"><span class="z-meta z-output">ᵃinput⁵⁰⁵⁸</span></span>
+<span class="giallo-l"><span class="z-meta z-output">ᵃform²⁷⁵⁴²</span></span>
+<span class="giallo-l"><span class="z-meta z-output">  ᵇform¹³</span></span>
+<span class="giallo-l"><span class="z-meta z-output">  ᵇinput¹⁷</span></span></code></pre>
+<p>17 password fields sit inside a GET form. Some of those pages may submit with a script
+instead, but it's a short list to check. The query also found 13 GET forms inside another
+GET form, which HTML doesn't allow. Forms without a <code>method</code> use GET too, and this
+selector doesn't count them.</p>
+<p>Each query takes a fraction of a second once the archive is in the file cache.</p>
+<h2 id="how-it-performs">How it performs</h2>
+<p>I measured htmlarc against scraper 0.29, which parses with html5ever, on an Apple M4 Pro
+with 14 cores and 48 GB of RAM. Both used every core.</p>
+<h3 id="833-000-pages-from-disk">833,000 pages from disk</h3>
+<p>These are 24 Common Crawl files. scraper reads the <code>.warc.gz</code> files, and htmlarc 0.2.2
+reads an archive built from them. Nothing was in memory beforehand.</p>
+<div class="table-width" style="--table-w: 42rem"><table><thead><tr><th>Question</th><th style="text-align: right">scraper</th><th style="text-align: right">htmlarc</th><th style="text-align: right">speedup</th></tr></thead><tbody>
+<tr><td>Find links to PDFs</td><td style="text-align: right">91 s</td><td style="text-align: right">12 s</td><td style="text-align: right">8×</td></tr>
+<tr><td>Find all links</td><td style="text-align: right">90 s</td><td style="text-align: right">13 s</td><td style="text-align: right">7×</td></tr>
+<tr><td>Count images without alt text</td><td style="text-align: right">86 s</td><td style="text-align: right">11 s</td><td style="text-align: right">8×</td></tr>
+</tbody></table>
+</div>
+<p>Building the archive takes 2 minutes and 4 seconds, once. It takes up 67 GB, against 28 GB
+for the compressed crawl files, so it doesn't fit in memory and every question reads it from
+disk. Most of those 11 to 13 seconds are spent waiting for the disk.</p>
+<p>To get these times, call <code>archive.prefetch(range)</code> for each batch of pages before you query
+it. That tells the operating system what to read next.</p>
+<p>The times are means of two runs. I measured scraper the day before htmlarc.</p>
+<h3 id="5-000-pages-in-memory">5,000 pages in memory</h3>
+<p>This is what's left when the disk isn't involved. Each task runs three selectors:
+<code>a[href]</code>, <code>h1, h2, h3</code> and <code>table tr td:first-child</code>. The times are for 417 MB of HTML from
+Common Crawl, with htmlarc 0.2.1. The last column is the speedup on 9,567 small Wiktionary
+pages, 52 MB.</p>
+<div class="table-width" style="--table-w: 54rem"><table><thead><tr><th>Task</th><th style="text-align: right">scraper</th><th style="text-align: right">htmlarc</th><th style="text-align: right">speedup</th><th style="text-align: right">on Wiktionary</th></tr></thead><tbody>
+<tr><td>Extract</td><td style="text-align: right">313 ms</td><td style="text-align: right">18.9 ms</td><td style="text-align: right">17×</td><td style="text-align: right">12×</td></tr>
+<tr><td>Count</td><td style="text-align: right">316 ms</td><td style="text-align: right">5.6 ms</td><td style="text-align: right">56×</td><td style="text-align: right">27×</td></tr>
+<tr><td>Count, scraper's trees in memory</td><td style="text-align: right">19.8 ms</td><td style="text-align: right">5.6 ms</td><td style="text-align: right">3.5×</td><td style="text-align: right">2.0×</td></tr>
+</tbody></table>
+</div>
+<p>Building the archive takes 1.97 seconds on one core. Against scraper on all 14 cores, you
+earn that back after about seven questions.</p>
+<p>Keeping every scraper tree in memory is the fastest way to use scraper here, but the
+process peaked at 3.2 GB, including 0.4 GB for the HTML. The htmlarc process peaked at
+0.2 GB, and the archive is still there after a restart.</p>
+<p>Read the tables with these in mind:</p>
+<ul>
+<li><strong>The allocator matters to scraper.</strong> The second table uses the system allocator. With
+mimalloc on both sides, scraper's count drops to 284 ms and the speedup to 52×. The first
+table uses mimalloc for both.</li>
+<li><strong>The parsers don't return identical results.</strong> On the 5,000 Common Crawl pages the match
+counts differ by up to 0.5%, and on Wiktionary they match exactly. On the 833,000 pages the
+link counts agree within 0.1%, but scraper finds 5% fewer images without alt text.</li>
+<li><strong>An archive isn't always smaller than plain HTML.</strong> The 5,000 Common Crawl pages shrink
+from 417 to 277 MB. Wiktionary grows from 52 to 69 MB.</li>
+</ul>
+<p>The scripts and raw timings are in the repo, for the
+<a rel="external" href="https://github.com/akesson/htmlarc/tree/main/benchmarks/crawl">large corpus</a> and the
+<a rel="external" href="https://github.com/akesson/htmlarc/tree/main/benchmarks/rust-compare">small one</a>.</p>
+<h2 id="try-it">Try it</h2>
+<pre class="giallo z-code"><code data-lang="shellscript"><span class="giallo-l"><span class="z-entity z-name z-entity z-name z-function">cargo</span><span class="z-string"> install</span><span class="z-string"> htmlarc</span><span class="z-constant z-string"> -</span><span class="z-constant z-string">-locked</span></span>
+<span class="giallo-l"><span class="z-entity z-name z-entity z-name z-function">htmlarc</span><span class="z-string"> pack</span><span class="z-string"> ./pages</span><span class="z-constant z-string"> -</span><span class="z-constant z-string">o</span><span class="z-string"> pages.htmlarc</span></span></code></pre>
+<p>It needs Rust 1.96 and a C compiler, because zstd is C. The
+<a rel="external" href="https://github.com/akesson/htmlarc">README</a> also covers <code>htmlarc-convert</code>, which builds
+archives from Common Crawl WARC files and Kiwix ZIM files. If you work in Python, there are
+bindings on PyPI that return Arrow tables.</p>
+<p>htmlarc is licensed under the AGPL, with a
+<a rel="external" href="https://github.com/akesson/htmlarc/blob/main/COMMERCIAL.md">commercial license</a> for
+closed-source products and hosted services. There is no free support or roadmap. I'm
+available for paid work on it.</p>
+
+    </div>
+    <hr class="post-end">
+    <footer class="post-info">
+      <p>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file-text"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+1097 Words</p>
+      
+      <p>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+2026-12-29</p>
+      
+    </footer>
+  </article>
+
+  
+<div class="post-nav thin">
+  
+  
+</div>
+
+</main>
+
+
+    
+
+    <script defer src="https://akesson.io/js/main.js"></script>
+
+    
+    
+    <script data-goatcounter="https://akesson.goatcounter.com/count"
+            async src="https://gc.zgo.at/count.js"></script>
+    
+
+    
+
+    
+    
+  </body>
+</html>
